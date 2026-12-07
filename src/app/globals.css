@@ -1,26 +1,108 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ===== 設計系統（Design Tokens）=====
+   暖白紙張底色 + 墨黑文字 + 一個鮮明的橘色強調色，
+   搭配襯線標題字體，走「編輯雜誌感」的風格。
+   定義在 @theme 裡的顏色，可以直接用 Tailwind 類別，例如 bg-paper、text-ink、border-line。 */
+@theme {
+  --color-paper: #f4f1ea; /* 主背景：暖白紙 */
+  --color-paper-2: #ebe7dd; /* 次背景：卡片、區塊 */
+  --color-card: #fbfaf6; /* 卡片底色 */
+  --color-ink: #141413; /* 主要文字 / 深色區塊 */
+  --color-muted: #6b6760; /* 次要文字 */
+  --color-line: #d9d4c7; /* 邊框線 */
+  --color-accent: #ff4f1f; /* 強調色：訊號橘 */
+  --color-accent-soft: #ffe2d6; /* 強調色淡版 */
+  --color-lime: #d4f36b; /* 螢光筆標記色 */
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans), var(--font-noto-sans-tc), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  /* 標題用襯線字：英文用 Instrument Serif，中文用 Noto Serif TC */
+  --font-display: var(--font-instrument-serif), var(--font-noto-serif-tc), ui-serif, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+::selection {
+  background: var(--color-lime);
+  color: var(--color-ink);
+}
+
+/* 細格線背景（Hero 區用） */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(20 20 19 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(20 20 19 / 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* 螢光筆畫線效果：文字下半部塗上一條萊姆色 */
+.marker {
+  background-image: linear-gradient(transparent 58%, var(--color-lime) 58%, var(--color-lime) 92%, transparent 92%);
+  padding: 0 0.08em;
+}
+
+/* 進場動畫：淡入 + 上移 */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-rise {
+  animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* 跑馬燈：內容重複兩次，移動一半距離剛好無縫循環 */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* 打字中的三個點 */
+@keyframes blink {
+  0%,
+  80%,
+  100% {
+    opacity: 0.2;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+.typing-dot {
+  animation: blink 1.2s infinite both;
+}
+.typing-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.typing-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-rise,
+  .typing-dot {
+    animation: none;
+  }
 }
